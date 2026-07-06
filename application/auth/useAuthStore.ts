@@ -1,5 +1,7 @@
+import { ValidationError } from "@/domain/auth/ValidationError";
+import { translateAuthError } from "@/infrastructure/auth/authErrorMessages";
 import { create } from "zustand";
-import { User } from "../../domain/auth/User.ts";
+import { User } from "../../domain/auth/User";
 
 interface AuthState {
   user: User | null;
@@ -7,9 +9,9 @@ interface AuthState {
   isInitialized: boolean;
   error: string | null;
   init: (getSessionFn: () => Promise<User | null>) => Promise<void>;
-  login: (loginFn: () => Promise<User>) => Promise<void>;
+  login: (loginFn: () => Promise<User>) => Promise<{ success: boolean }>;
   logout: (logoutFn: () => Promise<void>) => Promise<void>;
-  register: (CreateFn: () => Promise<User>) => Promise<void>;
+  register: (registerFn: () => Promise<User>) => Promise<{ success: boolean }>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -18,29 +20,59 @@ export const useAuthStore = create<AuthState>((set) => ({
   isInitialized: false,
   error: null,
   init: async (getSessionFn) => {
-    const user = await getSessionFn();
-    set({ user, isInitialized: true });
+    try {
+      const user = await getSessionFn();
+      set({ user, isInitialized: true });
+    } catch {
+      set({ user: null, isInitialized: true });
+    }
   },
   login: async (loginFn) => {
     set({ isLoading: true, error: null });
     try {
       const user = await loginFn();
       set({ user, isLoading: false });
+      return { success: true };
     } catch (e) {
-      set({ error: (e as Error).message, isLoading: false });
+      let message: string;
+
+      if (e instanceof ValidationError) {
+        message = e.message;
+      } else {
+        message = translateAuthError(
+          e instanceof Error ? e.message : "Error desconocido",
+        );
+      }
+
+      set({ error: message, isLoading: false });
+      return { success: false };
     }
   },
   logout: async (logoutFn) => {
-    await logoutFn();
-    set({ user: null, error: null });
+    set({ isLoading: true });
+    try {
+      await logoutFn();
+      set({ user: null, error: null, isLoading: false });
+    } catch {
+      set({
+        isLoading: false,
+        error: "No se pudo cerrar sesión. Inténtalo de nuevo.",
+      });
+    }
   },
-  register: async (CreateFn) => {
+  register: async (registerFn) => {
     set({ isLoading: true, error: null });
     try {
-      const user = await CreateFn();
+      const user = await registerFn();
       set({ user, isLoading: false });
+      return { success: true };
     } catch (e) {
-      set({ error: (e as Error).message, isLoading: false });
+      const message = e instanceof Error ? e.message : "Error desconocido";
+      set({
+        error: translateAuthError(message),
+        isLoading: false,
+      });
+      return { success: false };
     }
   },
 }));

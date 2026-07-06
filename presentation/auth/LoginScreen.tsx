@@ -1,18 +1,23 @@
 import { SupabaseAuthAdapter } from "@/infrastructure/auth/SupabaseAuthAdapter";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  ImageBackground,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import Toast from "react-native-toast-message";
 import { useAuthStore } from "../../application/auth/useAuthStore";
 import { Colors, Spacing } from "../../constants/theme";
-import { LoginUseCase } from "../../domain/auth/LoginUseCase.ts";
+import { LoginUseCase } from "../../domain/auth/LoginUseCase";
 
 const loginUseCase = new LoginUseCase(new SupabaseAuthAdapter());
 
@@ -23,9 +28,11 @@ export function LoginScreen() {
   const router = useRouter();
 
   const handleLogin = async () => {
-    await login(() => loginUseCase.execute(email, password));
-    const { user, error: loginError } = useAuthStore.getState();
-    if (user) {
+    const { success } = await login(() =>
+      loginUseCase.execute(email, password),
+    );
+    if (success) {
+      Toast.show({ type: "success", text1: "Bienvenido 👋" });
       router.replace("/(app)/(tabs)");
     }
   };
@@ -34,64 +41,86 @@ export function LoginScreen() {
     router.push("/(auth)/register");
   };
 
+  useEffect(() => {
+    if (error) {
+      Toast.show({
+        type: "error",
+        text1: error,
+      });
+    }
+  }, [error]);
+
   return (
-    <View style={styles.container}>
-      <Image
-        source={require("@/assets/images/logo.png")}
-        style={styles.logo}
-        resizeMode="contain"
-      />
-
-      <Text style={styles.title}>Fichia</Text>
-      <Text style={styles.subtitle}>Ficha tus horas de trabajo</Text>
-
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Bienvenido de nuevo</Text>
-        <Text style={styles.headerDescription}>
-          Inicia sesión para acceder a tus fichajes y continuar donde lo
-          dejaste.
-        </Text>
-      </View>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        placeholderTextColor={Colors.light.textSecondary}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Contraseña"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        placeholderTextColor={Colors.light.textSecondary}
-      />
-
-      <Text style={styles.footerText}>
-        ¿Aún no tienes una cuenta?{" "}
-        <Text onPress={routerRegister} style={styles.link}>
-          Regístrate
-        </Text>
-      </Text>
-
-      {error && <Text style={styles.error}>{error}</Text>}
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleLogin}
-        disabled={isLoading}
+    <ImageBackground
+      source={require("@/assets/images/auth-background.png")}
+      style={{ flex: 1, justifyContent: "center" }}
+      resizeMode="cover"
+    >
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
       >
-        {isLoading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Iniciar sesión</Text>
-        )}
-      </TouchableOpacity>
-    </View>
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Image
+            source={require("@/assets/images/logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+
+          <Text style={styles.title}>Fichia</Text>
+          <Text style={styles.subtitle}>Ficha tus horas de trabajo</Text>
+
+          <View style={styles.header}>
+            <Text style={styles.headerTitle}>Bienvenido de nuevo</Text>
+            <Text style={styles.headerDescription}>
+              Inicia sesión para acceder a tus fichajes y continuar donde lo
+              dejaste.
+            </Text>
+          </View>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Email"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            placeholderTextColor={Colors.light.textSecondary}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Contraseña"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            placeholderTextColor={Colors.light.textSecondary}
+          />
+
+          <Text style={styles.footerText}>
+            ¿Aún no tienes una cuenta?{" "}
+            <Text onPress={routerRegister} style={styles.link}>
+              Regístrate
+            </Text>
+          </Text>
+
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleLogin}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Iniciar sesión</Text>
+            )}
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </ImageBackground>
   );
 }
 
@@ -125,7 +154,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     padding: Spacing.four,
-    backgroundColor: Colors.light.background,
   },
   title: {
     fontSize: 36,

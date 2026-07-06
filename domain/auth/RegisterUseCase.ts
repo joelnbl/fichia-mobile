@@ -1,5 +1,5 @@
 import { AuthPort } from "./AuthPort";
-import { RegisterSchema } from "./RegisterSchema.ts";
+import { RegisterSchema } from "./RegisterSchema";
 import { User } from "./User";
 
 export class RegisterUseCase {

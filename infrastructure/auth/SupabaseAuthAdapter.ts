@@ -1,48 +1,8 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import * as SecureStore from "expo-secure-store";
-import { AuthPort } from "../../domain/auth/AuthPort.ts";
-import { User } from "../../domain/auth/User.ts";
 
-const CHUNK_SIZE = 1800;
-
-const ChunkedSecureStore = {
-  async getItem(key: string): Promise<string | null> {
-    const count = await SecureStore.getItemAsync(`${key}_count`);
-    if (!count) return SecureStore.getItemAsync(key);
-    const chunks = await Promise.all(
-      Array.from({ length: parseInt(count) }, (_, i) =>
-        SecureStore.getItemAsync(`${key}_${i}`),
-      ),
-    );
-    return chunks.every(Boolean) ? chunks.join("") : null;
-  },
-  async setItem(key: string, value: string): Promise<void> {
-    if (value.length <= CHUNK_SIZE) {
-      await SecureStore.setItemAsync(key, value);
-      return;
-    }
-    const chunks = value.match(new RegExp(`.{1,${CHUNK_SIZE}}`, "g")) ?? [];
-    await Promise.all([
-      SecureStore.setItemAsync(`${key}_count`, String(chunks.length)),
-      ...chunks.map((chunk, i) =>
-        SecureStore.setItemAsync(`${key}_${i}`, chunk),
-      ),
-    ]);
-  },
-  async removeItem(key: string): Promise<void> {
-    const count = await SecureStore.getItemAsync(`${key}_count`);
-    if (count) {
-      await Promise.all([
-        SecureStore.deleteItemAsync(`${key}_count`),
-        ...Array.from({ length: parseInt(count) }, (_, i) =>
-          SecureStore.deleteItemAsync(`${key}_${i}`),
-        ),
-      ]);
-    } else {
-      await SecureStore.deleteItemAsync(key);
-    }
-  },
-};
+import { AuthPort } from "../../domain/auth/AuthPort";
+import { User } from "../../domain/auth/User";
+import { PlatformStorage } from "../storage/PlatformStorageAdapter";
 
 export class SupabaseAuthAdapter implements AuthPort {
   private readonly client: SupabaseClient;
@@ -53,7 +13,7 @@ export class SupabaseAuthAdapter implements AuthPort {
       process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
       {
         auth: {
-          storage: ChunkedSecureStore,
+          storage: PlatformStorage,
           autoRefreshToken: true,
           persistSession: true,
         },
