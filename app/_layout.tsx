@@ -4,14 +4,18 @@ import {
   ThemeProvider,
 } from "@react-navigation/native";
 import { Slot } from "expo-router";
+import * as ExpoSplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import "react-native-reanimated";
 
 import { useAuthStore } from "@/application/auth/useAuthStore";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { SupabaseAuthAdapter } from "@/infrastructure/auth/SupabaseAuthAdapter";
+import { SplashScreen } from "@/presentation/splash/SplashScreen";
 import Toast from "react-native-toast-message";
+
+ExpoSplashScreen.preventAutoHideAsync();
 
 const adapter = new SupabaseAuthAdapter();
 
@@ -19,11 +23,21 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
   const { isInitialized, init } = useAuthStore();
 
+  const [animationFinished, setAnimationFinished] = useState(false);
+
   useEffect(() => {
-    init(() => adapter.getSession());
+    async function bootstrap() {
+      await init(() => adapter.getSession());
+
+      await ExpoSplashScreen.hideAsync();
+    }
+
+    bootstrap();
   }, []);
 
-  if (!isInitialized) return null;
+  if (!isInitialized || !animationFinished) {
+    return <SplashScreen onAnimationEnd={() => setAnimationFinished(true)} />;
+  }
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>

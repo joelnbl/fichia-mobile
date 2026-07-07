@@ -19,18 +19,24 @@ export default function Root() {
       resizeMode="cover"
     >
       <View style={styles.container}>
-        <View style={styles.header}>
+        <View>
           <Image
             source={require("@/assets/images/logo.png")}
             style={styles.logo}
           />
           <Text style={styles.title}>Fichia</Text>
         </View>
-        <View style={styles.cta}>
-          <TouchableOpacity style={styles.button} onPress={() => {}}>
+        <View>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => router.push("/(auth)/register")}
+          >
             <Text style={styles.buttonText}>Crear cuenta</Text>
           </TouchableOpacity>
-          <Text onPress={() => {}} style={styles.link}>
+          <Text
+            onPress={() => router.push("/(auth)/login")}
+            style={styles.link}
+          >
             Inicia sesión
           </Text>
         </View>
@@ -47,23 +53,28 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     padding: Spacing.six,
   },
+  logo: {
+    width: 90,
+    height: 90,
+    alignSelf: "center",
+    marginTop: Spacing.three,
+  },
   title: {
-    fontSize: 42,
+    fontSize: 32,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: Spacing.one,
     color: "#02163d",
   },
-
   button: {
-    backgroundColor: "#fff",
+    backgroundColor: "#eff2f6",
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: 16,
+    paddingVertical: Spacing.three,
+    borderRadius: 32,
     alignItems: "center",
   },
   buttonText: {
-    color: "#000",
+    color: "#405168",
     fontSize: 16,
     fontWeight: "600",
   },
@@ -72,10 +83,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: Spacing.three,
     marginTop: Spacing.three,
-  },
-  logo: {
-    width: 90,
-    height: 90,
-    alignSelf: "center",
+    fontWeight: "600",
   },
 });

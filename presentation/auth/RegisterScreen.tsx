@@ -5,7 +5,6 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  ImageBackground,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -43,7 +42,7 @@ export function RegisterScreen() {
   };
 
   const handleBack = () => {
-    router.back();
+    router.push("/(auth)/login");
   };
 
   useEffect(() => {
@@ -56,99 +55,93 @@ export function RegisterScreen() {
   }, [error]);
 
   return (
-    <ImageBackground
-      source={require("@/assets/images/auth-background.png")}
-      style={{ flex: 1, justifyContent: "center" }}
-      resizeMode="cover"
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
     >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
       >
-        <ScrollView
-          contentContainerStyle={styles.container}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View style={styles.brand}>
-            <Image
-              source={require("@/assets/images/logo.png")}
-              style={styles.logo}
-              contentFit="contain"
-            />
+        <View style={styles.brand}>
+          <Image
+            source={require("@/assets/images/logo.png")}
+            style={styles.logo}
+            contentFit="contain"
+          />
 
-            <Text style={styles.title}>Fichia</Text>
-            <Text style={styles.subtitle}>
-              Introduce tu correo electrónico y contraseña para iniciar sesión.
+          <Text style={styles.title}>Fichia</Text>
+          <Text style={styles.subtitle}>
+            Introduce tu correo electrónico y contraseña para iniciar sesión.
+          </Text>
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.header}>
+            <Text style={styles.headerTitle}>Crear cuenta</Text>
+            <Text style={styles.subtitleText}>
+              ¿Ya tienes una cuenta?{" "}
+              <Text onPress={handleBack} style={styles.link}>
+                Inicia sesión
+              </Text>
             </Text>
           </View>
 
-          <View style={styles.card}>
-            <View style={styles.header}>
-              <Text style={styles.headerTitle}>Crear cuenta</Text>
-              <Text style={styles.subtitleText}>
-                ¿Ya tienes una cuenta?{" "}
-                <Text onPress={handleBack} style={styles.link}>
-                  Inicia sesión
-                </Text>
-              </Text>
-            </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>Correo electrónico</Text>
 
-            <View style={styles.field}>
-              <Text style={styles.label}>Correo electrónico</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Introduce tu correo"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              placeholderTextColor={Colors.light.textSecondary}
+            />
+          </View>
 
+          <View style={styles.field}>
+            <Text style={styles.label}>Contraseña</Text>
+
+            <View style={styles.passwordContainer}>
               <TextInput
-                style={styles.input}
-                placeholder="Introduce tu correo"
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                keyboardType="email-address"
+                style={styles.passwordInput}
+                placeholder="Introduce tu contraseña"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
                 placeholderTextColor={Colors.light.textSecondary}
               />
-            </View>
 
-            <View style={styles.field}>
-              <Text style={styles.label}>Contraseña</Text>
-
-              <View style={styles.passwordContainer}>
-                <TextInput
-                  style={styles.passwordInput}
-                  placeholder="Introduce tu contraseña"
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  placeholderTextColor={Colors.light.textSecondary}
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                hitSlop={10}
+              >
+                <Ionicons
+                  name={showPassword ? "eye-off-outline" : "eye-outline"}
+                  size={22}
+                  color={Colors.light.textSecondary}
                 />
-
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  hitSlop={10}
-                >
-                  <Ionicons
-                    name={showPassword ? "eye-off-outline" : "eye-outline"}
-                    size={22}
-                    color={Colors.light.textSecondary}
-                  />
-                </TouchableOpacity>
-              </View>
+              </TouchableOpacity>
             </View>
-
-            <TouchableOpacity
-              style={styles.button}
-              onPress={handleRegister}
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.buttonText}>Crear cuenta</Text>
-              )}
-            </TouchableOpacity>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </ImageBackground>
+
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleRegister}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Crear cuenta</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
