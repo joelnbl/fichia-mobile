@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import {
   ImageBackground,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -12,44 +13,61 @@ import { Spacing } from "../../constants/theme";
 export default function Root() {
   const router = useRouter();
 
+  const content = (
+    <View style={styles.container}>
+      <View>
+        <Image
+          source={require("@/assets/images/logo.png")}
+          style={styles.logo}
+        />
+        <Text style={styles.title}>Fichia</Text>
+      </View>
+
+      <View>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => router.push("/(auth)/register")}
+        >
+          <Text style={styles.buttonText}>Crear cuenta</Text>
+        </TouchableOpacity>
+
+        <Text onPress={() => router.push("/(auth)/login")} style={styles.link}>
+          Inicia sesión
+        </Text>
+      </View>
+    </View>
+  );
+
+  if (Platform.OS === "web") {
+    return <View style={styles.webContainer}>{content}</View>;
+  }
+
   return (
     <ImageBackground
       source={require("@/assets/images/auth-background.png")}
-      style={{ flex: 1, justifyContent: "center" }}
+      style={styles.background}
       resizeMode="cover"
     >
-      <View style={styles.container}>
-        <View>
-          <Image
-            source={require("@/assets/images/logo.png")}
-            style={styles.logo}
-          />
-          <Text style={styles.title}>Fichia</Text>
-        </View>
-        <View>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => router.push("/(auth)/register")}
-          >
-            <Text style={styles.buttonText}>Crear cuenta</Text>
-          </TouchableOpacity>
-          <Text
-            onPress={() => router.push("/(auth)/login")}
-            style={styles.link}
-          >
-            Inicia sesión
-          </Text>
-        </View>
-      </View>
+      {content}
     </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  webContainer: {
+    flex: 1,
+    backgroundColor: "#fff",
+    justifyContent: "center",
+  },
   container: {
     flex: 1,
-    display: "flex",
-    flexDirection: "column",
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
     justifyContent: "space-between",
     padding: Spacing.six,
   },
@@ -79,7 +97,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   link: {
-    color: "white",
+    color: Platform.OS === "web" ? "#405168" : "white",
     textAlign: "center",
     marginBottom: Spacing.three,
     marginTop: Spacing.three,

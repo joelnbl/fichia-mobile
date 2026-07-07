@@ -15,35 +15,20 @@ import {
   View,
 } from "react-native";
 import Toast from "react-native-toast-message";
+
 import { useAuthStore } from "../../application/auth/useAuthStore";
-import { Colors, Spacing } from "../../constants/theme";
 import { RegisterUseCase } from "../../domain/auth/RegisterUseCase";
+
 const registerUseCase = new RegisterUseCase(new SupabaseAuthAdapter());
 
 export function RegisterScreen() {
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
   const { register, isLoading, error } = useAuthStore();
-  const router = useRouter();
-
-  const handleRegister = async () => {
-    const { success } = await register(() =>
-      registerUseCase.execute(email, password),
-    );
-    if (success) {
-      Toast.show({
-        type: "success",
-        text1: "Cuenta creada",
-        text2: "Bienvenido a Fichia 👋",
-      });
-      router.replace("/(app)/(tabs)");
-    }
-  };
-
-  const handleBack = () => {
-    router.push("/(auth)/login");
-  };
 
   useEffect(() => {
     if (error) {
@@ -54,221 +39,217 @@ export function RegisterScreen() {
     }
   }, [error]);
 
+  const handleRegister = async () => {
+    const { success } = await register(() =>
+      registerUseCase.execute(email, password),
+    );
+
+    if (success) {
+      Toast.show({
+        type: "success",
+        text1: "Cuenta creada",
+        text2: "Bienvenido a Fichia 👋",
+      });
+
+      router.replace("/(app)/(tabs)");
+    }
+  };
+
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
-    >
-      <ScrollView
-        contentContainerStyle={styles.container}
-        keyboardShouldPersistTaps="handled"
+    <View style={styles.screen}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View style={styles.brand}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="arrow-back" size={28} color="#0F172A" />
+        </TouchableOpacity>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.container}
+        >
           <Image
             source={require("@/assets/images/logo.png")}
             style={styles.logo}
             contentFit="contain"
           />
 
-          <Text style={styles.title}>Fichia</Text>
-          <Text style={styles.subtitle}>
-            Introduce tu correo electrónico y contraseña para iniciar sesión.
-          </Text>
-        </View>
+          <Text style={styles.title}>Crear cuenta</Text>
 
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Crear cuenta</Text>
-            <Text style={styles.subtitleText}>
-              ¿Ya tienes una cuenta?{" "}
-              <Text onPress={handleBack} style={styles.link}>
-                Inicia sesión
-              </Text>
-            </Text>
-          </View>
+          <Text style={styles.label}>Correo electrónico</Text>
 
-          <View style={styles.field}>
-            <Text style={styles.label}>Correo electrónico</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="tu@email.com"
+            placeholderTextColor="#94A3B8"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail}
+          />
 
+          <Text style={styles.label}>Contraseña</Text>
+
+          <View style={styles.passwordContainer}>
             <TextInput
-              style={styles.input}
-              placeholder="Introduce tu correo"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              placeholderTextColor={Colors.light.textSecondary}
+              style={styles.passwordInput}
+              placeholder="••••••••"
+              placeholderTextColor="#94A3B8"
+              secureTextEntry={!showPassword}
+              value={password}
+              onChangeText={setPassword}
             />
-          </View>
 
-          <View style={styles.field}>
-            <Text style={styles.label}>Contraseña</Text>
-
-            <View style={styles.passwordContainer}>
-              <TextInput
-                style={styles.passwordInput}
-                placeholder="Introduce tu contraseña"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                placeholderTextColor={Colors.light.textSecondary}
+            <TouchableOpacity
+              onPress={() => setShowPassword(!showPassword)}
+              hitSlop={10}
+            >
+              <Ionicons
+                name={showPassword ? "eye-off-outline" : "eye-outline"}
+                size={22}
+                color="#64748B"
               />
-
-              <TouchableOpacity
-                onPress={() => setShowPassword(!showPassword)}
-                hitSlop={10}
-              >
-                <Ionicons
-                  name={showPassword ? "eye-off-outline" : "eye-outline"}
-                  size={22}
-                  color={Colors.light.textSecondary}
-                />
-              </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           </View>
+
+          <Text style={styles.footer}>
+            ¿Ya tienes una cuenta?{" "}
+            <Text
+              style={styles.register}
+              onPress={() => router.push("/(auth)/login")}
+            >
+              Inicia sesión
+            </Text>
+          </Text>
 
           <TouchableOpacity
             style={styles.button}
-            onPress={handleRegister}
             disabled={isLoading}
+            onPress={handleRegister}
+            activeOpacity={0.85}
           >
             {isLoading ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color="#FFF" />
             ) : (
               <Text style={styles.buttonText}>Crear cuenta</Text>
             )}
           </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#FFF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  flex: {
+    flex: 1,
+    width: "100%",
+    maxWidth: Platform.OS === "web" ? 420 : undefined,
+  },
+
   container: {
     flexGrow: 1,
     justifyContent: "center",
-    padding: Spacing.four,
-  },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 10,
-    },
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  title: {
-    fontSize: 36,
-    fontWeight: "bold",
-    color: Colors.light.backgroundSelected,
+    paddingHorizontal: 24,
+    paddingTop: Platform.OS === "web" ? 40 : Platform.OS === "ios" ? 70 : 40,
+    paddingBottom: 40,
   },
 
-  subtitle: {
-    marginTop: 8,
-    fontSize: 16,
-    textAlign: "center",
-    color: Colors.light.backgroundSelected,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.light.backgroundSelected,
-    borderRadius: 8,
-    padding: Spacing.three,
-    marginBottom: Spacing.three,
-    fontSize: 16,
-    color: Colors.light.text,
-    backgroundColor: Colors.light.backgroundElement,
-  },
-  button: {
-    backgroundColor: "#14946d",
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: Spacing.one,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  link: {
-    color: "#6366f1",
-    textDecorationLine: "underline",
-    textAlign: "center",
-    marginBottom: Spacing.three,
-  },
-  header: {
-    marginBottom: Spacing.five,
-  },
-
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: "700",
-    textAlign: "center",
-    color: Colors.light.text,
-  },
-
-  headerDescription: {
-    marginTop: 6,
-    fontSize: 15,
-    color: Colors.light.textSecondary,
-    lineHeight: 22,
-  },
-  footer: {
-    flexDirection: "row",
+  backButton: {
+    position: "absolute",
+    top: Platform.OS === "ios" ? 60 : 30,
+    left: 24,
+    zIndex: 100,
+    width: 42,
+    height: 42,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: Spacing.four,
-  },
-
-  subtitleText: {
-    textAlign: "center",
-    color: Colors.light.textSecondary,
-    fontSize: 15,
-    marginTop: Spacing.four,
-  },
-  brand: {
-    alignItems: "center",
-    marginBottom: 32,
-  },
-  background: {
-    flex: 1,
   },
 
   logo: {
-    width: 70,
-    height: 70,
+    width: 50,
+    height: 50,
+    alignSelf: "center",
+    marginBottom: 36,
   },
-  field: {
-    marginBottom: Spacing.three,
+
+  title: {
+    fontSize: 38,
+    fontWeight: "700",
+    color: "#0F172A",
+    marginBottom: 32,
   },
 
   label: {
-    fontSize: 14,
-    color: "grey",
-    marginBottom: 8,
+    fontSize: 15,
+    fontWeight: "500",
+    color: "#475569",
+    marginBottom: 10,
   },
+
+  input: {
+    height: 58,
+    backgroundColor: "#F1F5F9",
+    borderRadius: 18,
+    paddingHorizontal: 18,
+    fontSize: 17,
+    color: "#0F172A",
+    marginBottom: 22,
+  },
+
   passwordContainer: {
+    height: 58,
+    backgroundColor: "#F1F5F9",
+    borderRadius: 18,
+    paddingHorizontal: 18,
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: Colors.light.backgroundSelected,
-    borderRadius: 8,
-    backgroundColor: Colors.light.backgroundElement,
-    paddingHorizontal: Spacing.three,
   },
 
   passwordInput: {
     flex: 1,
-    paddingVertical: Spacing.three,
-    fontSize: 16,
-    color: Colors.light.text,
+    fontSize: 17,
+    color: "#0F172A",
+  },
+
+  footer: {
+    textAlign: "center",
+    color: "#64748B",
+    fontSize: 15,
+    marginTop: 12,
+    marginBottom: 30,
+  },
+
+  register: {
+    color: "#2563EB",
+    fontWeight: "700",
+    cursor: Platform.OS === "web" ? "pointer" : "auto",
+  },
+
+  button: {
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: "#0F172A",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  buttonText: {
+    color: "#FFF",
+    fontSize: 18,
+    fontWeight: "600",
   },
 });

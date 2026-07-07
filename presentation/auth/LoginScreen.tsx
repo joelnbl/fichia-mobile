@@ -55,117 +55,131 @@ export function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.container}
+    <View style={styles.screen}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={28} color="#64748B" />
+          <Ionicons name="arrow-back" size={28} color="#0F172A" />
         </TouchableOpacity>
-
-        <Image
-          source={require("@/assets/images/logo.png")}
-          style={styles.logo}
-          contentFit="contain"
-        />
-
-        <Text style={styles.title}>Iniciar sesión</Text>
-
-        <Text style={styles.label}>Correo electrónico</Text>
-
-        <TextInput
-          style={styles.input}
-          placeholder="tu@email.com"
-          placeholderTextColor="#94A3B8"
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="email-address"
-          value={email}
-          onChangeText={setEmail}
-        />
-
-        <Text style={styles.label}>Contraseña</Text>
-
-        <View style={styles.passwordContainer}>
-          <TextInput
-            style={styles.passwordInput}
-            placeholder="••••••••"
-            placeholderTextColor="#94A3B8"
-            secureTextEntry={!showPassword}
-            value={password}
-            onChangeText={setPassword}
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.container}
+        >
+          <Image
+            source={require("@/assets/images/logo.png")}
+            style={styles.logo}
+            contentFit="contain"
           />
 
-          <TouchableOpacity
-            onPress={() => setShowPassword(!showPassword)}
-            hitSlop={10}
-          >
-            <Ionicons
-              name={showPassword ? "eye-off-outline" : "eye-outline"}
-              size={22}
-              color="#64748B"
+          <Text style={styles.title}>Iniciar sesión</Text>
+
+          <Text style={styles.label}>Correo electrónico</Text>
+
+          <TextInput
+            style={styles.input}
+            placeholder="tu@email.com"
+            placeholderTextColor="#94A3B8"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail}
+          />
+
+          <Text style={styles.label}>Contraseña</Text>
+
+          <View style={styles.passwordContainer}>
+            <TextInput
+              style={styles.passwordInput}
+              placeholder="••••••••"
+              placeholderTextColor="#94A3B8"
+              secureTextEntry={!showPassword}
+              value={password}
+              onChangeText={setPassword}
             />
+
+            <TouchableOpacity
+              onPress={() => setShowPassword(!showPassword)}
+              hitSlop={10}
+            >
+              <Ionicons
+                name={showPassword ? "eye-off-outline" : "eye-outline"}
+                size={22}
+                color="#64748B"
+              />
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity style={styles.forgotContainer} activeOpacity={0.7}>
+            <Text style={styles.forgot}>¿Olvidaste tu contraseña?</Text>
           </TouchableOpacity>
-        </View>
 
-        <TouchableOpacity style={styles.forgotContainer} activeOpacity={0.7}>
-          <Text style={styles.forgot}>¿Olvidaste tu contraseña?</Text>
-        </TouchableOpacity>
-
-        <Text style={styles.footer}>
-          ¿No tienes una cuenta?{" "}
-          <Text
-            style={styles.register}
-            onPress={() => router.push("/(auth)/register")}
-          >
-            Regístrate
+          <Text style={styles.footer}>
+            ¿No tienes una cuenta?{" "}
+            <Text
+              style={styles.register}
+              onPress={() => router.push("/(auth)/register")}
+            >
+              Regístrate
+            </Text>
           </Text>
-        </Text>
 
-        <TouchableOpacity
-          style={styles.button}
-          disabled={isLoading}
-          onPress={handleLogin}
-          activeOpacity={0.85}
-        >
-          {isLoading ? (
-            <ActivityIndicator color="#FFF" />
-          ) : (
-            <Text style={styles.buttonText}>Iniciar sesión</Text>
-          )}
-        </TouchableOpacity>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <TouchableOpacity
+            style={styles.button}
+            disabled={isLoading}
+            onPress={handleLogin}
+            activeOpacity={0.85}
+          >
+            {isLoading ? (
+              <ActivityIndicator color="#FFF" />
+            ) : (
+              <Text style={styles.buttonText}>Iniciar sesión</Text>
+            )}
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {
+  screen: {
     flex: 1,
     backgroundColor: "#FFF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  flex: {
+    flex: 1,
+    width: "100%",
+    maxWidth: Platform.OS === "web" ? 420 : undefined,
   },
 
   container: {
     flexGrow: 1,
+    justifyContent: "center",
     paddingHorizontal: 24,
-    paddingTop: Platform.OS === "ios" ? 70 : 40,
+    paddingTop: Platform.OS === "web" ? 40 : Platform.OS === "ios" ? 70 : 40,
     paddingBottom: 40,
   },
 
   backButton: {
+    position: "absolute",
+    top: Platform.OS === "ios" ? 60 : 30,
+    left: 24,
+    zIndex: 100,
     width: 42,
     height: 42,
     justifyContent: "center",
-    marginBottom: 20,
+    alignItems: "center",
   },
 
   logo: {
@@ -224,6 +238,7 @@ const styles = StyleSheet.create({
     color: "#2563EB",
     fontSize: 15,
     fontWeight: "600",
+    cursor: Platform.OS === "web" ? "pointer" : "auto",
   },
 
   footer: {
@@ -236,12 +251,13 @@ const styles = StyleSheet.create({
   register: {
     color: "#2563EB",
     fontWeight: "700",
+    cursor: Platform.OS === "web" ? "pointer" : "auto",
   },
 
   button: {
     height: 58,
     borderRadius: 29,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#0F172A",
     justifyContent: "center",
     alignItems: "center",
   },
