@@ -1,5 +1,3 @@
-// Espejo exacto de `lib/supabase.ts` -> TimeSession en el proyecto web.
-// Mantener sincronizado si cambia el esquema de la tabla `time_sessions`.
 export type TimeSession = {
   id: string;
   user_id: string;
@@ -19,8 +17,6 @@ export type TimeSession = {
   created_at: string;
 };
 
-// Un "tramo" en edición dentro de la app (no persistido hasta guardar).
-// Equivale a `DraftSegment` en fichajes-workspace.tsx (web).
 export type DraftSegment = {
   id: string;
   start: string; // HH:mm

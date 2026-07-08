@@ -29,93 +29,94 @@ interface TimeSessionState {
   reset: () => void;
 }
 
-// Mismo espíritu que useAuthStore: el store no conoce a Supabase ni a los
-// casos de uso concretos. La pantalla los construye (inyección de
-// dependencias) y le pasa funciones ya "cerradas" (loadFn, saveFn...).
-export const useTimeSessionStore = create<TimeSessionState>(
-  (set: any, get: any) => ({
-    session: null,
-    segments: [createDraftSegment()],
-    isLoading: false,
-    isSaving: false,
-    error: null,
+type LoadFn = () => Promise<GetDaySessionResult>;
+type SaveFn = () => Promise<void>;
+type RemoveFn = () => Promise<void>;
 
-    load: async (loadFn: any) => {
-      set({ isLoading: true, error: null });
-      try {
-        const result = await loadFn();
-        set({
-          session: result.session,
-          segments: result.segments,
-          isLoading: false,
-        });
-      } catch {
-        set({
-          error: "No se pudo cargar el fichaje de este día.",
-          isLoading: false,
-        });
-      }
-    },
+export const useTimeSessionStore = create<TimeSessionState>((set, get) => ({
+  session: null,
+  segments: [createDraftSegment()],
+  isLoading: false,
+  isSaving: false,
+  error: null,
 
-    save: async (saveFn: any) => {
-      set({ isSaving: true, error: null });
-      try {
-        await saveFn();
-        set({ isSaving: false });
-        return { success: true };
-      } catch (e) {
-        let message: string;
-
-        if (e instanceof ValidationError) {
-          message = e.message;
-        } else if (e instanceof Error && e.message === "DUPLICATE_SESSION") {
-          message = "Ya existe un fichaje. Selecciónalo para editarlo.";
-        } else {
-          message = "No se pudo guardar. Inténtalo otra vez.";
-        }
-
-        set({ error: message, isSaving: false });
-        return { success: false };
-      }
-    },
-
-    remove: async (removeFn: any) => {
-      set({ isSaving: true, error: null });
-      try {
-        await removeFn();
-        set({ isSaving: false });
-        return { success: true };
-      } catch {
-        set({
-          error: "No se pudo eliminar. Inténtalo otra vez.",
-          isSaving: false,
-        });
-        return { success: false };
-      }
-    },
-
-    updateSegment: (segmentId: any, field: any, value: any) => {
+  load: async (loadFn: LoadFn) => {
+    set({ isLoading: true, error: null });
+    try {
+      const result = await loadFn();
       set({
-        segments: get().segments.map(() =>
-          segment.id === segmentId ? { ...segment, [field]: value } : segment,
-        ),
+        session: result.session,
+        segments: result.segments,
+        isLoading: false,
       });
-    },
-
-    addSegment: () => {
-      set({ segments: [...get().segments, createDraftSegment()] });
-    },
-
-    removeSegment: (segmentId: any) => {
-      const current = get().segments;
-      if (current.length <= 1) return;
+    } catch {
       set({
-        segments: current.filter((segment: any) => segment.id !== segmentId),
+        error: "No se pudo cargar el fichaje de este día.",
+        isLoading: false,
       });
-    },
+    }
+  },
 
-    reset: () => {
-      set({ session: null, segments: [createDraftSegment()], error: null });
-    },
-  }),
-);
+  save: async (saveFn: SaveFn) => {
+    set({ isSaving: true, error: null });
+    try {
+      await saveFn();
+      set({ isSaving: false });
+      return { success: true };
+    } catch (e) {
+      let message: string;
+
+      if (e instanceof ValidationError) {
+        message = e.message;
+      } else if (e instanceof Error && e.message === "DUPLICATE_SESSION") {
+        message = "Ya existe un fichaje. Selecciónalo para editarlo.";
+      } else {
+        message = "No se pudo guardar. Inténtalo otra vez.";
+      }
+
+      set({ error: message, isSaving: false });
+      return { success: false };
+    }
+  },
+
+  remove: async (removeFn: RemoveFn) => {
+    set({ isSaving: true, error: null });
+    try {
+      await removeFn();
+      set({ isSaving: false });
+      return { success: true };
+    } catch {
+      set({
+        error: "No se pudo eliminar. Inténtalo otra vez.",
+        isSaving: false,
+      });
+      return { success: false };
+    }
+  },
+
+  updateSegment: (segmentId: string, field: "start" | "end", value: string) => {
+    set({
+      segments: get().segments.map((segment: DraftSegment) =>
+        segment.id === segmentId ? { ...segment, [field]: value } : segment,
+      ),
+    });
+  },
+
+  addSegment: () => {
+    set({ segments: [...get().segments, createDraftSegment()] });
+  },
+
+  removeSegment: (segmentId: string) => {
+    const current = get().segments;
+    if (current.length <= 1) return;
+    set({
+      segments: current.filter(
+        (segment: DraftSegment) => segment.id !== segmentId,
+      ),
+    });
+  },
+
+  reset: () => {
+    set({ session: null, segments: [createDraftSegment()], error: null });
+  },
+}));

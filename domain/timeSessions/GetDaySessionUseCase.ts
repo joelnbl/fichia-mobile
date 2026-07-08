@@ -6,10 +6,6 @@ export type GetDaySessionResult = {
   segments: DraftSegment[];
 };
 
-// Port 1:1 de la lógica `syncPanelState` en fichajes-workspace.tsx (web):
-// - Sin sesión ese día -> un tramo vacío.
-// - Sesión existente, no partida -> un tramo con su start/end.
-// - Sesión partida -> se cargan los tramos hijos (parent_shift_id).
 export class GetDaySessionUseCase {
   constructor(private readonly port: TimeSessionPort) {}
 

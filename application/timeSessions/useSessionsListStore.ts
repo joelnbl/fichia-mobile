@@ -45,7 +45,6 @@ export const useSessionsListStore = create<SessionsListState>((set, get) => ({
     set({ isDeleting: true, error: null });
     try {
       await removeFn();
-      // Optimista: la quitamos ya de la lista en vez de esperar un reload.
       set({
         sessions: get().sessions.filter((s) => s.id !== sessionId),
         isDeleting: false,

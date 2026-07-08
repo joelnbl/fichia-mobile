@@ -1,5 +1,5 @@
+import { translateAuthError } from "@/application/auth/authErrorMessages";
 import { ValidationError } from "@/domain/auth/ValidationError";
-import { translateAuthError } from "@/infrastructure/auth/authErrorMessages";
 import { create } from "zustand";
 import { User } from "../../domain/auth/User";
 

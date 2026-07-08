@@ -12,8 +12,6 @@ export type SaveDaySessionInput = {
   companyId?: string | null;
 };
 
-// Port 1:1 de handleSave() en fichajes-workspace.tsx (web), sin las partes
-// de UI (toasts, setSubmitting) — eso vive en la pantalla / el store.
 export class SaveDaySessionUseCase {
   constructor(private readonly port: TimeSessionPort) {}
 
@@ -57,7 +55,6 @@ export class SaveDaySessionUseCase {
     });
   }
 
-  /** Utilidad para que la UI muestre el total en vivo mientras se edita. */
   static computeTotalMinutes(segments: DraftSegment[]): number {
     return segments
       .filter((segment) => segment.start && segment.end)

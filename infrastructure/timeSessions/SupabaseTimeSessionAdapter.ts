@@ -16,8 +16,6 @@ export class SupabaseTimeSessionAdapter implements TimeSessionPort {
   private readonly client: SupabaseClient;
 
   constructor() {
-    // Misma configuración que SupabaseAuthAdapter. Si en el futuro se
-    // extrae un cliente compartido entre adaptadores, sustituir aquí.
     this.client = createClient(
       process.env.EXPO_PUBLIC_SUPABASE_URL!,
       process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -118,8 +116,6 @@ export class SupabaseTimeSessionAdapter implements TimeSessionPort {
 
       if (updateResult.error) throw updateResult.error;
 
-      // Se borran y recrean los tramos hijos, igual que en el web: más
-      // simple y fiable que hacer un diff campo a campo.
       await this.client
         .from("time_sessions")
         .delete()
@@ -138,7 +134,6 @@ export class SupabaseTimeSessionAdapter implements TimeSessionPort {
       return;
     }
 
-    // Evitar duplicados: ya existe una jornada root ese día para este usuario.
     const { data: existing, error: existingError } = await this.client
       .from("time_sessions")
       .select("*")

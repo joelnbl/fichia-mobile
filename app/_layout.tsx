@@ -10,8 +10,8 @@ import { useEffect, useState } from "react";
 import "react-native-reanimated";
 
 import { useAuthStore } from "@/application/auth/useAuthStore";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { SupabaseAuthAdapter } from "@/infrastructure/auth/SupabaseAuthAdapter";
+import { useColorScheme } from "@/presentation/hooks/use-color-scheme";
 import { SplashScreen } from "@/presentation/splash/SplashScreen";
 import Toast from "react-native-toast-message";
 
@@ -32,8 +32,8 @@ export default function RootLayout() {
       await ExpoSplashScreen.hideAsync();
     }
 
-    bootstrap();
-  }, []);
+    void bootstrap();
+  }, [init]);
 
   if (!isInitialized || !animationFinished) {
     return <SplashScreen onAnimationEnd={() => setAnimationFinished(true)} />;

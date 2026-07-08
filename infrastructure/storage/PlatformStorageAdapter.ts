@@ -1,11 +1,10 @@
-// infrastructure/storage/PlatformStorageAdapter.ts
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
 export const PlatformStorage = {
   getItem: async (key: string): Promise<string | null> => {
     if (Platform.OS === "web") {
-      if (typeof localStorage === "undefined") return null; // guarda contra SSR
+      if (typeof localStorage === "undefined") return null;
       return localStorage.getItem(key);
     }
     return SecureStore.getItemAsync(key);

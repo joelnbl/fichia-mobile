@@ -7,8 +7,6 @@ export type ListSessionsResult = {
   totalMinutes: number;
 };
 
-// Lista las jornadas de un usuario en un rango [startDate, endDate] y
-// calcula el total trabajado — usado por la pantalla de historial/resumen.
 export class ListSessionsUseCase {
   constructor(private readonly port: TimeSessionPort) {}
 
